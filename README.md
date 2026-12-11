@@ -211,14 +211,15 @@ pattern = r'(?:審|調|補|促|抗|消|更|上|續|救|他|聲|附民)\s字'
 
 | 檔案 File | 功能 Description |
 | --- | --- |
-| `document_Welfare.py` | 爬蟲：查詢「兒童及少年福利與權益保障法」，篩選字號後下載判決書全文 |
-| `document_Sex.py` | 爬蟲：查詢「兒童及少年性剝削防制條例」，邏輯同上 |
-| `classfy_check.py` | BERT tokenizer + Jieba 斷詞，依關鍵詞優先順序把判決書移到五個類別資料夾 |
-| `modeltrain.py` | 載入資料（60/40 切分）、微調 BERT、儲存模型並輸出 classification report |
-| `eva.py` | 載入已儲存的模型，在測試集上評估 |
-| `train.ipynb` | 訓練實驗 notebook（含凍結 BERT 層、只訓練分類頭的比較實驗） |
-| `clustering.py` / `textcloud.py` | 斷詞結果的詞頻統計與文字雲視覺化 |
-| `dict.txt` / `skip.txt` | 自定義法律專有名詞字典／累贅詞表 |
+| [`Web Crawler/document_Welfare.py`](Web%20Crawler/document_Welfare.py) | 爬蟲：查詢「兒童及少年福利與權益保障法」，篩選字號後下載判決書全文 |
+| [`Web Crawler/document_Sex.py`](Web%20Crawler/document_Sex.py) | 爬蟲：查詢「兒童及少年性剝削防制條例」，邏輯同上 |
+| [`classfy_check.py`](classfy_check.py) | BERT tokenizer + Jieba 斷詞，依關鍵詞優先順序把判決書移到五個類別資料夾 |
+| [`modeltrain.py`](modeltrain.py) | 載入資料（60/40 切分）、微調 BERT、儲存模型並輸出 classification report |
+| [`Custom dictionary/dict.txt`](Custom%20dictionary/dict.txt) | 自定義法律專有名詞字典 |
+| [`Custom dictionary/skip.txt`](Custom%20dictionary/skip.txt) | 累贅詞（停用詞）表 |
+
+> 判決書資料集與訓練好的模型因檔案太大，沒有放在此 repo；模型可從[第 7 節](#7-實驗結果--results)的 Google Drive 連結下載。
+> The judgment dataset and trained model are not included in this repo because of their size; the model is available from the Google Drive link in Section 7.
 
 資料夾結構 · Data layout：
 
@@ -228,7 +229,7 @@ Drug/
 Economic_assault/
 Others/
 Sex_assault/
-dict.txt
+dict.txt            # 從 Custom dictionary/ 複製過來
 skip.txt
 ```
 
@@ -246,19 +247,18 @@ pip install torch transformers scikit-learn jieba tqdm \
 
 ```bash
 # 1. 爬取判決書 Crawl judgments
-python document_Welfare.py
-python document_Sex.py
+python "Web Crawler/document_Welfare.py"
+python "Web Crawler/document_Sex.py"
 
 # 2. 斷詞並依關鍵詞分類 Segment & label by keyword rules
 python classfy_check.py
 
 # 3. 訓練與評估 Train & evaluate
 python modeltrain.py
-python eva.py
 ```
 
-> `modeltrain.py` / `eva.py` 中的模型儲存路徑是寫死的 Windows 路徑，執行前請先改成自己的路徑。
-> The model save/load paths in `modeltrain.py` and `eva.py` are hard-coded Windows paths; change them before running.
+> `modeltrain.py` 中的模型儲存路徑是寫死的 Windows 路徑，執行前請先改成自己的路徑；`classfy_check.py` 會從目前資料夾讀取 `dict.txt` 與 `skip.txt`。
+> The model save path in `modeltrain.py` is a hard-coded Windows path; change it before running. `classfy_check.py` reads `dict.txt` and `skip.txt` from the working directory.
 
 ---
 
